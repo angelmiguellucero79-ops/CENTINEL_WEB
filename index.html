@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CENTINELA | Monitoreo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0a0f14;
+  color: #eaeaea;
+}
+header {
+  background: #121c26;
+  padding: 15px;
+  text-align: center;
+  font-size: 1.5em;
+  font-weight: bold;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+  gap: 10px;
+  padding: 15px;
+}
+.card {
+  background: #182531;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+}
+.alert {
+  background: #5c1d1d;
+  color: #ffbcbc;
+}
+footer {
+  text-align: center;
+  padding: 10px;
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+</style>
+</head>
+
+<body>
+
+<header> CENTINELA — Sistema Autónomo Agrícola</header>
+
+<div class="grid">
+  <div class="card"> Temp<br><span id="temp">--</span> °C</div>
+  <div class="card"> Humedad<br><span id="hum">--</span> %</div>
+  <div class="card"> Suelo<br><span id="suelo">--</span></div>
+  <div class="card"> Luz<br><span id="luz">--</span></div>
+  <div class="card"> Nutrientes<br><span id="ec">--</span></div>
+  <div class="card"> Agua<br><span id="agua">--</span> cm</div>
+  <div class="card"> Energía<br><span id="energia">--</span> V</div>
+</div>
+
+<div id="alertas" class="card alert" style="display:none">
+ALERTA CRÍTICA
+</div>
+
+<footer>
+CENTINELA © Sistema autónomo de protección agrícola
+</footer>
+
+<script>
+const ESP32_IP = "http://192.168.1.100"; // CAMBIA POR LA IP REAL
+
+async function actualizar() {
+  try {
+    const r = await fetch(ESP32_IP + "/datos");
+    const d = await r.json();
+
+    temp.innerText = d.temp.toFixed(1);
+    hum.innerText = d.hum.toFixed(1);
+    suelo.innerText = d.suelo;
+    luz.innerText = d.luz;
+    ec.innerText = d.ec;
+    agua.innerText = d.agua.toFixed(1);
+    energia.innerText = d.energia.toFixed(2);
+
+    if (d.agua < 5 || d.energia < 11.2) {
+      alertas.style.display = "block";
+    } else {
+      alertas.style.display = "none";
+    }
+
+  } catch (e) {
+    alertas.style.display = "block";
+    alertas.innerText = "CENTINELA DESCONECTADO";
+  }
+}
+
+setInterval(actualizar, 2000);
+actualizar();
+</script>
+
+</body>
+</html>
